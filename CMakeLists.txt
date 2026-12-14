@@ -7,6 +7,7 @@ set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
 add_executable(${PROJECT_NAME} source/main.cpp
     source/camera.cpp
+    source/chunk.cpp
 
     source/display.cpp
 

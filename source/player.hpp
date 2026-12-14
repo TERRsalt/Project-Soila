@@ -5,13 +5,14 @@
 #include <cmath>
 
 #include "gravity.hpp"
+#include "world.hpp"
 
 namespace nameplayer {
 class Player {
     float height = 1.91;
 
     float velocityY = 0.0;
-    bool onTheGround = false;
+    bool onGround = false;
 
     static void translateCamera(Camera3D &camera, const Vector3 deltaCameraPosition) {
         camera.position.x += deltaCameraPosition.x;
@@ -26,7 +27,7 @@ class Player {
 
     bool tryToMove(Camera3D &camera, const Vector3 delta) const {
         translateCamera(camera, delta);
-        if (!doesThePlayerCollidesWithTheBlocks(camera.position)) return true;
+        if (!doesPlayerCollidesWithBlocks(camera.position)) return true;
 
         translateCamera(camera, Vector3(-delta.x, -delta.y, -delta.z));
         return false;
@@ -42,23 +43,19 @@ class Player {
     }
 
     void updateVertical(Camera3D &camera) {
-        if (onTheGround && IsKeyDown(KEY_SPACE)) velocityY = 4.29f;
+        if (onGround && IsKeyDown(KEY_SPACE)) velocityY = 4.29f;
 
         velocityY -= gravity::SOILA * GetFrameTime();
 
-        if (tryToMove(camera, Vector3(0.0f, velocityY * GetFrameTime(), 0.0f))) onTheGround = false;
+        if (tryToMove(camera, Vector3(0.0f, velocityY * GetFrameTime(), 0.0f))) onGround = false;
         else {
-            onTheGround = velocityY < 0.0f;
+            onGround = velocityY < 0.0f;
             velocityY = 0.0f;
         }
     }
 
-    static bool isTheBlockSolid(const int x, const int y, const int z) {
-        return y >= -16 && y < 0 && x >= -8 && x < 8 && z >= -8 && z < 8;
-    }
-
 public:
-    [[nodiscard]] bool doesThePlayerCollidesWithTheBlocks(const Vector3 cameraPosition) const {
+    [[nodiscard]] bool doesPlayerCollidesWithBlocks(const Vector3 cameraPosition) const {
         const BoundingBox player = {
             .min = Vector3(cameraPosition.x - 0.25f, cameraPosition.y - height, cameraPosition.z - 0.25f),
             .max = Vector3(cameraPosition.x + 0.25f, cameraPosition.y, cameraPosition.z + 0.25f)
@@ -74,7 +71,7 @@ public:
         for (int y = minY; y <= maxY; y++)
             for (int x = minX; x <= maxX; x++)
                 for (int z = minZ; z <= maxZ; z++)
-                    if (isTheBlockSolid(x, y, z)) return true;
+                    if (world::isBlockSolid(x, y, z)) return true;
 
         return false;
     }

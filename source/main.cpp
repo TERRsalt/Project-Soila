@@ -1,6 +1,7 @@
 #include <raylib.h>
 
 #include "camera.hpp"
+#include "world.hpp"
 #include "display.hpp"
 #include "player.hpp"
 #include "shaders.hpp"
@@ -11,6 +12,16 @@ int main() {
     DisableCursor();
 
     shaders::shader = new shaders::ShaderClass;
+
+    // It lags a little ;)
+    world::chunks.emplace_back(0, -1, 0);
+    world::chunks.back().generate();
+    world::chunks.emplace_back(-1, -1, 0);
+    world::chunks.back().generate();
+    world::chunks.emplace_back(0, -1, -1);
+    world::chunks.back().generate();
+    world::chunks.emplace_back(-1, -1, -1);
+    world::chunks.back().generate();
 
     SetExitKey(KEY_NULL);
     while (!WindowShouldClose()) {
@@ -32,14 +43,7 @@ int main() {
 
         BeginMode3D(namecamera::camera.camera);
 
-        for (int y = -16; y < 0; y++) {
-            for (int x = -8; x < 8; x++) {
-                for (int z = -8; z < 8; z++) {
-                    const auto position = Vector3(static_cast<float>(x), static_cast<float>(y), static_cast<float>(z));
-                    DrawModel(shaders::shader->cube, position, 1.0f, WHITE);
-                }
-            }
-        }
+        for (const auto &chunkObject : world::chunks) chunkObject.draw();
 
         EndMode3D();
 
